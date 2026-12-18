@@ -16,6 +16,10 @@ permissions:
 env:
   ENTIRE_VERSION: v0.11.4
   ENTIRE_NO_AUTO_UPDATE: '1'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   graph:
     runs-on: ubuntu-latest
@@ -23,7 +27,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install pinned Entire CLI
         run: |
           mkdir -p "$RUNNER_TEMP/entire" "$HOME/.local/bin"
@@ -55,7 +59,7 @@ jobs:
             echo "- Snapshot records: $(wc -l < "$out/graph-snapshot.ndjson")"
             echo "- Snapshot SHA-256: \`$(sha256sum "$out/graph-snapshot.ndjson" | cut -d' ' -f1)\`"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: entire-graph-${{ github.sha }}
           path: ${{ runner.temp }}/out
